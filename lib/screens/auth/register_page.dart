@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:beauty_clinic_app/utils/app_colors.dart';
 import 'package:beauty_clinic_app/widgets/custom_button.dart';
 import 'package:beauty_clinic_app/widgets/custom_textfield.dart';
+import 'package:beauty_clinic_app/utils/app_colors.dart';
+import 'login_page.dart';
 
-class RegisterPage extends StatelessWidget {
+import '../../services/auth_service.dart';
+
+class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
+
+  @override
+  State<RegisterPage> createState() => _RegisterPageState();
+}
+
+class _RegisterPageState extends State<RegisterPage> {
+  final TextEditingController nameController = TextEditingController();
+
+  final TextEditingController emailController = TextEditingController();
+
+  final TextEditingController passwordController = TextEditingController();
+
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -12,10 +29,10 @@ class RegisterPage extends StatelessWidget {
       backgroundColor: AppColors.white,
 
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
 
-          child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
 
@@ -40,31 +57,75 @@ class RegisterPage extends StatelessWidget {
 
                 const SizedBox(height: 40),
 
-                const CustomTextField(hintText: 'Masukkan Nama'),
-
-                const SizedBox(height: 20),
-
-                const CustomTextField(hintText: 'Masukkan Email'),
-
-                const SizedBox(height: 20),
-
-                const CustomTextField(
-                  hintText: 'Masukkan Password',
-                  obscureText: true,
+                CustomTextField(
+                  hintText: 'Masukkan Nama',
+                  controller: nameController,
                 ),
 
                 const SizedBox(height: 20),
 
-                const CustomTextField(
+                CustomTextField(
+                  hintText: 'Masukkan Email',
+                  controller: emailController,
+                ),
+
+                const SizedBox(height: 20),
+
+                CustomTextField(
+                  hintText: 'Masukkan Password',
+                  obscureText: true,
+                  controller: passwordController,
+                ),
+
+                const SizedBox(height: 20),
+
+                CustomTextField(
                   hintText: 'Konfirmasi Password',
                   obscureText: true,
+                  controller: confirmPasswordController,
                 ),
 
                 const SizedBox(height: 30),
 
-                CustomButton(text: 'Daftar', onPressed: () {}),
+                CustomButton(
+                  text: 'Daftar',
 
-                const SizedBox(height: 40),
+                  onPressed: () async {
+                    if (passwordController.text !=
+                        confirmPasswordController.text) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Password tidak cocok')),
+                      );
+
+                      return;
+                    }
+
+                    final success = await AuthService.register(
+                      name: nameController.text,
+                      email: emailController.text,
+                      password: passwordController.text,
+                    );
+
+                    if (await success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Register berhasil')),
+                      );
+
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LoginPage(),
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Email sudah digunakan')),
+                      );
+                    }
+                  },
+                ),
+
+                const SizedBox(height: 30),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -73,8 +134,13 @@ class RegisterPage extends StatelessWidget {
                     const Text('Sudah memiliki akun?'),
 
                     TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
+                      onPressed: () async {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginPage(),
+                          ),
+                        );
                       },
 
                       child: Text(

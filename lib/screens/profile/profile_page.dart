@@ -1,3 +1,5 @@
+import 'package:beauty_clinic_app/screens/auth/login_page.dart';
+import 'package:beauty_clinic_app/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'edit_profile_page.dart';
 import '../history/history_page.dart';
@@ -26,7 +28,7 @@ class ProfilePage extends StatelessWidget {
             const SizedBox(height: 20),
 
             const Text(
-              'Leonica User',
+              'Wewen',
 
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
@@ -34,7 +36,7 @@ class ProfilePage extends StatelessWidget {
             const SizedBox(height: 8),
 
             Text(
-              'user@gmail.com',
+              'wewen@gmail.com',
 
               style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
             ),
@@ -70,7 +72,21 @@ class ProfilePage extends StatelessWidget {
 
             profileMenu(icon: Icons.settings, title: 'Pengaturan'),
 
-            profileMenu(icon: Icons.logout, title: 'Logout', color: Colors.red),
+            profileMenu(
+              icon: Icons.logout,
+              title: 'Logout',
+              color: Colors.red,
+
+              onTap: () {
+                AuthService.logout();
+
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
+                  (route) => false,
+                );
+              },
+            ),
           ],
         ),
       ),

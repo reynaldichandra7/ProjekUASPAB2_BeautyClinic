@@ -1,13 +1,23 @@
-import 'package:beauty_clinic_app/widgets/bottom_navbar.dart';
 import 'package:flutter/material.dart';
 import 'package:beauty_clinic_app/widgets/custom_button.dart';
 import 'package:beauty_clinic_app/widgets/custom_textfield.dart';
 import 'package:beauty_clinic_app/utils/app_colors.dart';
 import 'package:beauty_clinic_app/screens/auth/register_page.dart';
-import 'package:beauty_clinic_app/screens/home/home_page.dart';
+import 'package:beauty_clinic_app/widgets/bottom_navbar.dart';
 
-class LoginPage extends StatelessWidget {
+import '../../services/auth_service.dart';
+
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController emailController = TextEditingController();
+
+  final TextEditingController passwordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -42,24 +52,44 @@ class LoginPage extends StatelessWidget {
 
               const SizedBox(height: 40),
 
-              const CustomTextField(hintText: 'Masukkan Email'),
+              CustomTextField(
+                hintText: 'Masukkan Email',
+                controller: emailController,
+              ),
 
               const SizedBox(height: 20),
 
-              const CustomTextField(
+              CustomTextField(
                 hintText: 'Masukkan Password',
                 obscureText: true,
+                controller: passwordController,
               ),
 
               const SizedBox(height: 30),
 
               CustomButton(
                 text: 'Masuk',
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const BottomNavbar()),
+
+                onPressed: () async {
+                  final success = await AuthService.login(
+                    email: emailController.text,
+                    password: passwordController.text,
                   );
+
+                  if (await success) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const BottomNavbar(),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Email atau password salah'),
+                      ),
+                    );
+                  }
                 },
               ),
 
@@ -72,7 +102,7 @@ class LoginPage extends StatelessWidget {
                   const Text('Belum memiliki akun?'),
 
                   TextButton(
-                    onPressed: () {
+                    onPressed: () async {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
